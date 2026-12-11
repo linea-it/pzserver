@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .communicate import PzRequests
 
+
 def _token_path(host):
     # Resolve aliases so a token belongs to an API URL, not an arbitrary label.
     endpoint = PzRequests._enviroments.get(host, host).rstrip("/")
