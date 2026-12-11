@@ -52,7 +52,7 @@ class PzRequests:
             self._base_api_url = host
 
         self._token = token
-        if auth_scheme not in ("Token", "JupyterHub", "Bearer"):
+        if auth_scheme not in ("Token", "Bearer"):
             raise ValueError("Unsupported authentication scheme.")
         self._auth_scheme = auth_scheme
         self._check_token()
