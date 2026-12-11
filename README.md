@@ -73,10 +73,8 @@ an atomic replacement. Anyone running as your OS user can read these files.
 Use `open_browser=False` on a remote notebook and open the printed URL yourself.
 Only the verification URL and user code are displayed. HTTPS is required except
 for HTTP on loopback during local testing. OAuth requests do not follow redirects.
-No JupyterHub token is used by this flow.
-
-Saved Device credentials take precedence over saved manual tokens and automatic
-Hub detection. An explicit `token=` or `hub=` still selects the existing flow.
+Saved Device credentials take precedence over saved manual tokens. An explicit
+`token=` selects the manual-token flow.
 `logout(host=...)` forgets both kinds of saved credentials locally; it does not
 revoke them on the server. Existing Device instances cannot make new requests
 after their saved credentials are removed. Server-side revocation is available
@@ -157,27 +155,6 @@ manual token directly, run `login()` again; manual tokens are not automatically 
 Use `logout()` (or `logout(host="pz-dev")`) to delete the local credential.
 For manual tokens, this does not revoke the token on the API or disconnect existing Python
 instances. Revocation must be done on the PZ Server website.
-
-## Partner JupyterHub authentication
-
-Once the PzServer API administrator has enabled the `linea-dev` partner and
-confirmed your active PzServer account has exactly the same username, you can use:
-
-```python
-pz = PzServer(host="pz-dev", hub="linea-dev")
-```
-
-This reads `JUPYTERHUB_API_TOKEN` from the notebook environment without saving
-it. For `PzServer()` without an explicit token or partner, saved PzServer
-credentials take precedence; otherwise the package recognizes the LIneA dev
-Hub via `JUPYTERHUB_PUBLIC_HUB_URL` or `JUPYTERHUB_HOST`. If those variables
-are unavailable, specify `hub="linea-dev"`. Explicit `token=...` always wins.
-
-Partner credentials are sent only to the known production/development
-PzServer API URLs, never automatically to a custom `host`. The API validates
-the token with its configured partner endpoint and requires an active local
-account with exactly the same username. It applies that account's permissions. Rubin/Nublado is not supported by this integration.
-The backend must be deployed and configured before this mode will work.
 
 ## Training Set Maker HATS configuration
 

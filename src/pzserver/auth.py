@@ -6,39 +6,8 @@ import os
 import tempfile
 import warnings
 from pathlib import Path
-from urllib.parse import urlsplit
 
 from .communicate import PzRequests
-
-TRUSTED_PZSERVER_APIS = {
-    "https://pzserver.linea.org.br/api",
-    "https://pzserver-dev.linea.org.br/api",
-}
-PARTNER_HUBS = {"jupyter-dev.linea.org.br": "linea-dev"}
-
-
-def hub_credentials(host="pz", hub=None):
-    """Discover partner credentials, only for known PzServer destinations."""
-    endpoint = PzRequests._enviroments.get(host, host).rstrip("/")
-    if endpoint not in TRUSTED_PZSERVER_APIS:
-        if hub is not None:
-            raise ValueError("JupyterHub credentials require a trusted PzServer API.")
-        return None
-    if hub is None:
-        for name in ("JUPYTERHUB_PUBLIC_HUB_URL", "JUPYTERHUB_HOST"):
-            url = urlsplit(os.environ.get(name, ""))
-            if url.scheme == "https" and url.hostname in PARTNER_HUBS:
-                hub = PARTNER_HUBS[url.hostname]
-                break
-    elif hub not in PARTNER_HUBS.values():
-        raise ValueError("Unknown JupyterHub partner.")
-    token = os.environ.get("JUPYTERHUB_API_TOKEN")
-    if hub is None or not token:
-        return None
-    if any(char.isspace() for char in token):
-        raise ValueError("Malformed JupyterHub credential.")
-    return f"{hub} {token}"
-
 
 def _token_path(host):
     # Resolve aliases so a token belongs to an API URL, not an arbitrary label.

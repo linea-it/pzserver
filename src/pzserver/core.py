@@ -14,7 +14,7 @@ import tables_io
 from astropy.table import Table
 from IPython.display import display
 
-from .auth import hub_credentials, load_token
+from .auth import load_token
 from .catalog import SpeczCatalog, TrainingSet
 from .communicate import AuthenticationRequired, PzRequests
 from .device_auth import DeviceLoginRequired, load_device_credentials, login_device
@@ -44,7 +44,6 @@ class PzServer:
         token=None,
         host="pz",
         *,
-        hub=None,
         auto_login=True,
         open_browser=True,
         force=False,
@@ -60,9 +59,6 @@ class PzServer:
                         "pz-dev" (test environment) or
                         "localhost" (dev environment) or
                         "api url"
-            hub (str): optional partner ID, e.g. "linea-dev". When provided
-                without an explicit token, use the partner's environment token
-                instead of a saved PzServer token.
             auto_login (bool): start Device Flow when no usable saved credentials
                 exist. Set False for unattended scripts that must not prompt.
             open_browser (bool): attempt to open the verification page. The URL
@@ -72,9 +68,9 @@ class PzServer:
         """
 
         if force:
-            if token is not None or hub is not None or not auto_login:
+            if token is not None or not auto_login:
                 raise ValueError(
-                    "force=True requires Device Flow: omit token/hub and keep auto_login=True."
+                    "force=True requires Device Flow: omit token and keep auto_login=True."
                 )
             self._authorize_device(host, open_browser, force=True)
             return
@@ -83,31 +79,26 @@ class PzServer:
             self.api = PzRequests(token, host)
             return
 
-        if hub is None:
-            credentials = load_device_credentials(host)
-            if credentials is not None:
-                try:
-                    self.api = PzRequests(credentials, host, auth_scheme="Bearer")
-                except (AuthenticationRequired, DeviceLoginRequired):
-                    if not auto_login:
-                        raise
-                    self._authorize_device(host, open_browser)
-                return
-            saved_token = load_token(host)
-            if saved_token is not None:
-                try:
-                    self.api = PzRequests(saved_token, host)
-                except AuthenticationRequired:
-                    if not auto_login:
-                        raise
-                    self._authorize_device(host, open_browser)
-                return
-
-        partner_token = hub_credentials(host, hub)
-        if partner_token is not None:
-            self.api = PzRequests(partner_token, host, auth_scheme="JupyterHub")
+        credentials = load_device_credentials(host)
+        if credentials is not None:
+            try:
+                self.api = PzRequests(credentials, host, auth_scheme="Bearer")
+            except (AuthenticationRequired, DeviceLoginRequired):
+                if not auto_login:
+                    raise
+                self._authorize_device(host, open_browser)
             return
-        if hub is not None or not auto_login:
+        saved_token = load_token(host)
+        if saved_token is not None:
+            try:
+                self.api = PzRequests(saved_token, host)
+            except AuthenticationRequired:
+                if not auto_login:
+                    raise
+                self._authorize_device(host, open_browser)
+            return
+
+        if not auto_login:
             raise ValueError(
                 f"{FONTCOLORERR}Please provide a valid token or run "
                 f"pzserver.login_device(host={host!r}) to authorize in your browser, or "

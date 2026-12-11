@@ -439,7 +439,7 @@ def test_forced_constructor_cancels_pending_request(wire, monkeypatch):
 
 @pytest.mark.parametrize(
     "kwargs",
-    [{"token": "explicit"}, {"hub": "https://hub.example"}, {"auto_login": False}],
+    [{"token": "explicit"}, {"auto_login": False}],
 )
 def test_forced_constructor_rejects_conflicting_options(wire, kwargs):
     with pytest.raises(ValueError, match="force=True"):
