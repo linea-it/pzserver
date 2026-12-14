@@ -8,6 +8,7 @@ import pytest
 import requests
 
 from pzserver import PzServer, auth, core, login, logout
+from pzserver.communicate import PzRequests
 
 
 @pytest.fixture
@@ -36,7 +37,7 @@ def test_tokens_are_isolated_by_endpoint(validate):
     assert PzServer(host="pz-dev").api._token == "development"
     assert auth.load_token("https://pzserver.linea.org.br/api/") == "production"
     with pytest.raises(ValueError, match="pzserver.login"):
-        PzServer(host="https://another.example/api/")
+        PzServer(host="https://another.example/api/", auto_login=False)
 
 
 def test_explicit_token_does_not_read_or_replace_saved_token(monkeypatch, validate):
@@ -94,38 +95,8 @@ def test_empty_token_is_not_saved(validate):
     assert auth.load_token() is None
 
 
-def test_partner_discovery_and_request_header(monkeypatch, validate):
-    monkeypatch.setenv("JUPYTERHUB_PUBLIC_HUB_URL", "https://jupyter-dev.linea.org.br/hub/")
-    monkeypatch.setenv("JUPYTERHUB_API_TOKEN", "hub-secret")
-    api = PzServer(host="pz-dev").api
-    send = Mock(return_value={})
-    monkeypatch.setattr(api, "_send_request", send)
-    api._get_request("https://pzserver-dev.linea.org.br/api/")
-    request = send.call_args.args[0]
-    assert request.headers["Authorization"] == "JupyterHub linea-dev hub-secret"
-    assert auth.load_token("pz-dev") is None
-
-
-def test_partner_does_not_receive_local_or_explicit_token_priority(monkeypatch, validate):
-    monkeypatch.setenv("JUPYTERHUB_PUBLIC_HUB_URL", "https://jupyter-dev.linea.org.br/")
-    monkeypatch.setenv("JUPYTERHUB_API_TOKEN", "hub-secret")
-    login("saved")
-    assert PzServer().api._authorization == "Token saved"
-    assert PzServer(token="explicit").api._authorization == "Token explicit"
-    assert PzServer(hub="linea-dev").api._authorization == "JupyterHub linea-dev hub-secret"
-
-
-def test_partner_token_is_never_discovered_for_arbitrary_destination(monkeypatch):
-    monkeypatch.setenv("JUPYTERHUB_API_TOKEN", "hub-secret")
-    monkeypatch.setenv("JUPYTERHUB_PUBLIC_HUB_URL", "https://jupyter-dev.linea.org.br/")
-    assert auth.hub_credentials("https://another.example/api/") is None
-    with pytest.raises(ValueError, match="trusted"):
-        auth.hub_credentials("https://another.example/api/", hub="linea-dev")
-
-
-def test_unknown_hub_is_not_automatically_used(monkeypatch):
-    monkeypatch.setenv("JUPYTERHUB_API_TOKEN", "hub-secret")
-    monkeypatch.setenv("JUPYTERHUB_PUBLIC_HUB_URL", "https://nb.data.lsst.cloud/nb/hub/")
-    assert auth.hub_credentials() is None
-    with pytest.raises(ValueError, match="Unknown"):
-        auth.hub_credentials(hub="rubin")
+def test_retired_hub_authentication_is_unavailable(validate):
+    with pytest.raises(TypeError, match="hub"):
+        PzServer(hub="linea-dev")
+    with pytest.raises(ValueError, match="Unsupported authentication scheme"):
+        PzRequests("old-hub-token", auth_scheme="JupyterHub")
