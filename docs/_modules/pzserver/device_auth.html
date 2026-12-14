@@ -1,0 +1,619 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pzserver.device_auth &mdash; pzserver 0.1.dev1+g770cf34f4 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=a74702e8"></script>
+      <script src="../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=d07363f3"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            pzserver
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../index.html">Home page</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Install</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../autoapi/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">pzserver</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../pzserver.html">pzserver</a></li>
+      <li class="breadcrumb-item active">pzserver.device_auth</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for pzserver.device_auth</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Browser authorization and renewable, endpoint-bound OAuth credentials."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlsplit</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">filelock</span><span class="w"> </span><span class="kn">import</span> <span class="n">FileLock</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">filelock</span><span class="w"> </span><span class="kn">import</span> <span class="n">Timeout</span> <span class="k">as</span> <span class="n">LockTimeout</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.auth</span><span class="w"> </span><span class="kn">import</span> <span class="n">_token_path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.communicate</span><span class="w"> </span><span class="kn">import</span> <span class="n">PzRequests</span>
+
+<div class="viewcode-block" id="CLIENT_ID">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth.CLIENT_ID">[docs]</a>
+<span class="n">CLIENT_ID</span> <span class="o">=</span> <span class="s2">"pzserver-python-device"</span></div>
+
+<div class="viewcode-block" id="REQUEST_TIMEOUT">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth.REQUEST_TIMEOUT">[docs]</a>
+<span class="n">REQUEST_TIMEOUT</span> <span class="o">=</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span></div>
+
+<div class="viewcode-block" id="BROWSER_LAUNCH_TIMEOUT">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth.BROWSER_LAUNCH_TIMEOUT">[docs]</a>
+<span class="n">BROWSER_LAUNCH_TIMEOUT</span> <span class="o">=</span> <span class="mi">5</span></div>
+
+<div class="viewcode-block" id="CREDENTIAL_LOCK_TIMEOUT">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth.CREDENTIAL_LOCK_TIMEOUT">[docs]</a>
+<span class="n">CREDENTIAL_LOCK_TIMEOUT</span> <span class="o">=</span> <span class="mi">40</span></div>
+
+<div class="viewcode-block" id="REFRESH_EARLY_SECONDS">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth.REFRESH_EARLY_SECONDS">[docs]</a>
+<span class="n">REFRESH_EARLY_SECONDS</span> <span class="o">=</span> <span class="mi">60</span></div>
+
+<div class="viewcode-block" id="SLOW_DOWN_INCREMENT_SECONDS">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth.SLOW_DOWN_INCREMENT_SECONDS">[docs]</a>
+<span class="n">SLOW_DOWN_INCREMENT_SECONDS</span> <span class="o">=</span> <span class="mi">5</span></div>
+
+
+
+<div class="viewcode-block" id="DeviceAuthError">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth.DeviceAuthError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DeviceAuthError</span><span class="p">(</span><span class="ne">RuntimeError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Authorization failed; secrets are never included in the error message."""</span></div>
+
+
+
+<div class="viewcode-block" id="DeviceLoginRequired">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth.DeviceLoginRequired">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DeviceLoginRequired</span><span class="p">(</span><span class="n">DeviceAuthError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The server rejected an expired or revoked refresh token."""</span></div>
+
+
+
+<div class="viewcode-block" id="_endpoint">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth._endpoint">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_endpoint</span><span class="p">(</span><span class="n">host</span><span class="p">):</span>
+    <span class="n">url</span> <span class="o">=</span> <span class="n">PzRequests</span><span class="o">.</span><span class="n">_enviroments</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">host</span><span class="p">,</span> <span class="n">host</span><span class="p">)</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+    <span class="n">parsed</span> <span class="o">=</span> <span class="n">urlsplit</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="ow">not</span> <span class="n">parsed</span><span class="o">.</span><span class="n">hostname</span>
+        <span class="ow">or</span> <span class="n">parsed</span><span class="o">.</span><span class="n">username</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="ow">or</span> <span class="n">parsed</span><span class="o">.</span><span class="n">password</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="ow">or</span> <span class="n">parsed</span><span class="o">.</span><span class="n">query</span>
+        <span class="ow">or</span> <span class="n">parsed</span><span class="o">.</span><span class="n">fragment</span>
+        <span class="ow">or</span> <span class="s2">"</span><span class="se">\\</span><span class="s2">"</span> <span class="ow">in</span> <span class="n">url</span>
+        <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">isspace</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">url</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="p">(</span>
+            <span class="n">parsed</span><span class="o">.</span><span class="n">scheme</span> <span class="o">==</span> <span class="s2">"https"</span>
+            <span class="ow">or</span> <span class="p">(</span>
+                <span class="n">parsed</span><span class="o">.</span><span class="n">scheme</span> <span class="o">==</span> <span class="s2">"http"</span>
+                <span class="ow">and</span> <span class="n">parsed</span><span class="o">.</span><span class="n">hostname</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"localhost"</span><span class="p">,</span> <span class="s2">"127.0.0.1"</span><span class="p">,</span> <span class="s2">"::1"</span><span class="p">)</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"OAuth requires HTTPS (HTTP is allowed only on loopback)."</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">url</span></div>
+
+
+
+<div class="viewcode-block" id="_path">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth._path">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_path</span><span class="p">(</span><span class="n">host</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">_token_path</span><span class="p">(</span><span class="n">host</span><span class="p">)</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".oauth.json"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="_lock">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth._lock">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_lock</span><span class="p">(</span><span class="n">host</span><span class="p">):</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">_path</span><span class="p">(</span><span class="n">host</span><span class="p">)</span>
+    <span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="mo">0o700</span><span class="p">)</span>
+    <span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">chmod</span><span class="p">(</span><span class="mo">0o700</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">FileLock</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="o">+</span> <span class="s2">".lock"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">CREDENTIAL_LOCK_TIMEOUT</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="mo">0o600</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="_read">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth._read">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_read</span><span class="p">(</span><span class="n">host</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">_path</span><span class="p">(</span><span class="n">host</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+    <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">)</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">DeviceAuthError</span><span class="p">(</span>
+            <span class="s2">"Cannot read OAuth credentials; run login_device again."</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span></div>
+
+
+
+<div class="viewcode-block" id="_save">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth._save">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_save</span><span class="p">(</span><span class="n">host</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+    <span class="n">_write_json</span><span class="p">(</span><span class="n">_path</span><span class="p">(</span><span class="n">host</span><span class="p">),</span> <span class="n">data</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="_write_json">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth._write_json">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_write_json</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+    <span class="n">temporary</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">NamedTemporaryFile</span><span class="p">(</span>
+            <span class="n">mode</span><span class="o">=</span><span class="s2">"w"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span> <span class="nb">dir</span><span class="o">=</span><span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="p">,</span> <span class="n">delete</span><span class="o">=</span><span class="kc">False</span>
+        <span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+            <span class="n">temporary</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">stream</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+            <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">stream</span><span class="p">)</span>
+            <span class="n">stream</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">fsync</span><span class="p">(</span><span class="n">stream</span><span class="o">.</span><span class="n">fileno</span><span class="p">())</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">temporary</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">temporary</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">temporary</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="_post">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth._post">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_post</span><span class="p">(</span><span class="n">endpoint</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span>
+            <span class="n">endpoint</span> <span class="o">+</span> <span class="s2">"/device-oauth/"</span> <span class="o">+</span> <span class="n">path</span><span class="p">,</span>
+            <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span>
+            <span class="n">timeout</span><span class="o">=</span><span class="n">REQUEST_TIMEOUT</span><span class="p">,</span>
+            <span class="n">allow_redirects</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="k">except</span> <span class="n">requests</span><span class="o">.</span><span class="n">RequestException</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">DeviceAuthError</span><span class="p">(</span>
+            <span class="s2">"Could not contact the authorization server; try again."</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">payload</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">DeviceAuthError</span><span class="p">(</span><span class="s2">"Invalid authorization server response."</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+    <span class="k">if</span> <span class="mi">300</span> <span class="o">&lt;=</span> <span class="n">response</span><span class="o">.</span><span class="n">status_code</span> <span class="o">&lt;</span> <span class="mi">400</span> <span class="ow">or</span> <span class="n">response</span><span class="o">.</span><span class="n">status_code</span> <span class="o">&gt;=</span> <span class="mi">500</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">DeviceAuthError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Authorization server returned HTTP </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="si">}</span><span class="s2">."</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span> <span class="n">payload</span></div>
+
+
+
+<div class="viewcode-block" id="_credentials">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth._credentials">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_credentials</span><span class="p">(</span><span class="n">endpoint</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">requested_at</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">expires</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"expires_in"</span><span class="p">])</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">expires</span><span class="p">)</span> <span class="ow">or</span> <span class="n">expires</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span>
+        <span class="k">if</span> <span class="n">data</span><span class="p">[</span><span class="s2">"token_type"</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">"bearer"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span>
+        <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"access_token"</span><span class="p">,</span> <span class="s2">"refresh_token"</span><span class="p">):</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">],</span> <span class="nb">str</span><span class="p">)</span>
+                <span class="ow">or</span> <span class="ow">not</span> <span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+                <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">isspace</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
+            <span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">"endpoint"</span><span class="p">:</span> <span class="n">endpoint</span><span class="p">,</span>
+            <span class="s2">"client_id"</span><span class="p">:</span> <span class="n">CLIENT_ID</span><span class="p">,</span>
+            <span class="s2">"access_token"</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s2">"access_token"</span><span class="p">],</span>
+            <span class="s2">"refresh_token"</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s2">"refresh_token"</span><span class="p">],</span>
+            <span class="s2">"expires_at"</span><span class="p">:</span> <span class="n">requested_at</span> <span class="o">+</span> <span class="n">expires</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">KeyError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="ne">AttributeError</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">DeviceAuthError</span><span class="p">(</span><span class="s2">"Invalid OAuth token response."</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="_open_browser">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth._open_browser">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_open_browser</span><span class="p">(</span><span class="n">url</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Isolate launcher output, including errors emitted by its child processes."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+            <span class="p">[</span>
+                <span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span>
+                <span class="s2">"-c"</span><span class="p">,</span>
+                <span class="s2">"import sys, webbrowser; webbrowser.open(sys.argv[1])"</span><span class="p">,</span>
+                <span class="n">url</span><span class="p">,</span>
+            <span class="p">],</span>
+            <span class="n">stdin</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">,</span>
+            <span class="n">stdout</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">,</span>
+            <span class="n">stderr</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">,</span>
+            <span class="n">timeout</span><span class="o">=</span><span class="n">BROWSER_LAUNCH_TIMEOUT</span><span class="p">,</span>
+            <span class="n">check</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">TimeoutExpired</span><span class="p">):</span>
+        <span class="c1"># Browser launch is optional; the printed instructions remain usable.</span>
+        <span class="k">pass</span></div>
+
+
+
+<div class="viewcode-block" id="_pending_path">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth._pending_path">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_pending_path</span><span class="p">(</span><span class="n">host</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">_path</span><span class="p">(</span><span class="n">host</span><span class="p">)</span><span class="o">.</span><span class="n">with_suffix</span><span class="p">(</span><span class="s2">".pending.json"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="_read_pending">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth._read_pending">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_read_pending</span><span class="p">(</span><span class="n">host</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">_pending_path</span><span class="p">(</span><span class="n">host</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">or</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"endpoint"</span><span class="p">)</span> <span class="o">!=</span> <span class="n">_endpoint</span><span class="p">(</span><span class="n">host</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"expires_at"</span><span class="p">),</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span>
+            <span class="n">data</span><span class="p">[</span><span class="s2">"expires_at"</span><span class="p">]</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span>
+        <span class="k">return</span> <span class="n">data</span>
+    <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">DeviceAuthError</span><span class="p">(</span><span class="s2">"Cannot read the pending authorization file."</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="_clear_pending">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth._clear_pending">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_clear_pending</span><span class="p">(</span><span class="n">host</span><span class="p">):</span>
+    <span class="n">_pending_path</span><span class="p">(</span><span class="n">host</span><span class="p">)</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="login_device">
+<a class="viewcode-back" href="../../autoapi/pzserver/index.html#pzserver.device_auth.login_device">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">login_device</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"pz"</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">open_browser</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">force</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Reuse saved authorization or resume its pending browser approval.</span>
+
+<span class="sd">    force=True cancels an unredeemed pending code before requesting a new one.</span>
+<span class="sd">    Previously issued authorizations are not revoked by force=True.</span>
+<span class="sd">    An interrupted login keeps its private pending state without extending expiry.</span>
+<span class="sd">    """</span>
+    <span class="n">_endpoint</span><span class="p">(</span><span class="n">host</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">_lock</span><span class="p">(</span><span class="n">host</span><span class="p">):</span>
+        <span class="k">pass</span>  <span class="c1"># Ensure the private credential directory exists.</span>
+    <span class="n">lock</span> <span class="o">=</span> <span class="n">FileLock</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">_pending_path</span><span class="p">(</span><span class="n">host</span><span class="p">))</span> <span class="o">+</span> <span class="s2">".lock"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="mo">0o600</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">lock</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">_login_device</span><span class="p">(</span><span class="n">host</span><span class="p">,</span> <span class="n">open_browser</span><span class="o">=</span><span class="n">open_browser</span><span class="p">,</span> <span class="n">force</span><span class="o">=</span><span class="n">force</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">LockTimeout</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">DeviceAuthError</span><span class="p">(</span>
+            <span class="s2">"Login is already running for this API. Use its displayed code or interrupt it before restarting."</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="_login_device">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth._login_device">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_login_device</span><span class="p">(</span><span class="n">host</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">open_browser</span><span class="p">,</span> <span class="n">force</span><span class="p">):</span>
+    <span class="n">endpoint</span> <span class="o">=</span> <span class="n">_endpoint</span><span class="p">(</span><span class="n">host</span><span class="p">)</span>
+    <span class="n">pending</span> <span class="o">=</span> <span class="n">_read_pending</span><span class="p">(</span><span class="n">host</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">pending</span> <span class="ow">and</span> <span class="n">pending</span><span class="p">[</span><span class="s2">"expires_at"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">():</span>
+        <span class="n">_clear_pending</span><span class="p">(</span><span class="n">host</span><span class="p">)</span>
+        <span class="n">pending</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">pending</span> <span class="ow">and</span> <span class="n">force</span><span class="p">:</span>
+        <span class="n">status</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_post</span><span class="p">(</span>
+            <span class="n">endpoint</span><span class="p">,</span>
+            <span class="s2">"cancel/"</span><span class="p">,</span>
+            <span class="p">{</span>
+                <span class="s2">"client_id"</span><span class="p">:</span> <span class="n">CLIENT_ID</span><span class="p">,</span>
+                <span class="s2">"device_code"</span><span class="p">:</span> <span class="n">pending</span><span class="p">[</span><span class="s2">"device_code"</span><span class="p">],</span>
+            <span class="p">},</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">status</span> <span class="o">!=</span> <span class="mi">200</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">DeviceAuthError</span><span class="p">(</span>
+                <span class="s2">"Could not cancel the pending request; no new code was issued."</span>
+            <span class="p">)</span>
+        <span class="n">_clear_pending</span><span class="p">(</span><span class="n">host</span><span class="p">)</span>
+        <span class="n">pending</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">force</span> <span class="ow">and</span> <span class="n">pending</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">saved</span> <span class="o">=</span> <span class="n">load_device_credentials</span><span class="p">(</span><span class="n">host</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">saved</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">saved</span><span class="o">.</span><span class="n">access_token</span><span class="p">(</span><span class="n">force_refresh</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="k">except</span> <span class="n">DeviceLoginRequired</span><span class="p">:</span>
+                <span class="c1"># Keep the old file until the new authorization succeeds.</span>
+                <span class="k">pass</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span>
+                    <span class="s2">"Existing PzServer authorization renewed; no browser login needed."</span>
+                <span class="p">)</span>
+                <span class="k">return</span>
+    <span class="n">requested_at</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">pending</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">status</span><span class="p">,</span> <span class="n">data</span> <span class="o">=</span> <span class="n">_post</span><span class="p">(</span>
+            <span class="n">endpoint</span><span class="p">,</span>
+            <span class="s2">"device-authorization/"</span><span class="p">,</span>
+            <span class="p">{</span>
+                <span class="s2">"client_id"</span><span class="p">:</span> <span class="n">CLIENT_ID</span><span class="p">,</span>
+                <span class="s2">"scope"</span><span class="p">:</span> <span class="s2">"read write"</span><span class="p">,</span>
+            <span class="p">},</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">status</span> <span class="o">!=</span> <span class="mi">200</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">DeviceAuthError</span><span class="p">(</span>
+                <span class="s2">"Could not start Device Flow; check whether it is enabled or rate limited."</span>
+            <span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">pending</span><span class="p">,</span> <span class="s2">"expires_in"</span><span class="p">:</span> <span class="n">pending</span><span class="p">[</span><span class="s2">"expires_at"</span><span class="p">]</span> <span class="o">-</span> <span class="n">requested_at</span><span class="p">}</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">verification</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"verification_uri"</span><span class="p">]</span>
+        <span class="c1"># Do not open arbitrary destinations supplied by an unexpected response.</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="n">urlsplit</span><span class="p">(</span><span class="n">verification</span><span class="p">)</span><span class="o">.</span><span class="n">netloc</span> <span class="o">!=</span> <span class="n">urlsplit</span><span class="p">(</span><span class="n">endpoint</span><span class="p">)</span><span class="o">.</span><span class="n">netloc</span>
+            <span class="ow">or</span> <span class="n">urlsplit</span><span class="p">(</span><span class="n">verification</span><span class="p">)</span><span class="o">.</span><span class="n">scheme</span> <span class="o">!=</span> <span class="n">urlsplit</span><span class="p">(</span><span class="n">endpoint</span><span class="p">)</span><span class="o">.</span><span class="n">scheme</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span>
+        <span class="n">code</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"user_code"</span><span class="p">]</span>
+        <span class="n">device</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"device_code"</span><span class="p">]</span>
+        <span class="n">lifetime</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"expires_in"</span><span class="p">])</span>
+        <span class="n">interval</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"interval"</span><span class="p">,</span> <span class="mi">5</span><span class="p">)))</span>
+        <span class="n">max_code_attempts</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"user_code_max_attempts"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">device</span><span class="p">))</span>
+            <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">and</span> <span class="n">v</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="n">lifetime</span><span class="p">,</span> <span class="n">interval</span><span class="p">))</span>
+            <span class="ow">or</span> <span class="nb">type</span><span class="p">(</span><span class="n">max_code_attempts</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">int</span>
+            <span class="ow">or</span> <span class="n">max_code_attempts</span> <span class="o">&lt;=</span> <span class="mi">0</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">KeyError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">DeviceAuthError</span><span class="p">(</span><span class="s2">"Invalid device authorization response."</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+    <span class="k">if</span> <span class="n">pending</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">pending</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="o">**</span><span class="n">data</span><span class="p">,</span>
+            <span class="s2">"endpoint"</span><span class="p">:</span> <span class="n">endpoint</span><span class="p">,</span>
+            <span class="s2">"expires_at"</span><span class="p">:</span> <span class="n">requested_at</span> <span class="o">+</span> <span class="n">lifetime</span><span class="p">,</span>
+            <span class="s2">"next_poll_at"</span><span class="p">:</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">+</span> <span class="n">interval</span><span class="p">,</span>
+        <span class="p">}</span>
+        <span class="n">_write_json</span><span class="p">(</span><span class="n">_pending_path</span><span class="p">(</span><span class="n">host</span><span class="p">),</span> <span class="n">pending</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Resuming pending authorization (the expiration time is unchanged)."</span><span class="p">)</span>
+    <span class="n">remaining_minutes</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">pending</span><span class="p">[</span><span class="s2">"expires_at"</span><span class="p">]</span> <span class="o">-</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">())</span> <span class="o">/</span> <span class="mi">60</span><span class="p">))</span>
+    <span class="n">browser_instruction</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">"We will try to open your browser automatically. "</span>
+        <span class="s2">"If it does not open, copy the complete link below and open it manually."</span>
+        <span class="k">if</span> <span class="n">open_browser</span>
+        <span class="k">else</span> <span class="s2">"Open your browser manually and paste the complete link below."</span>
+    <span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="s2">"</span><span class="se">\n</span><span class="s2">Authorize this Python environment to access PzServer.</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">browser_instruction</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">"</span>
+        <span class="sa">f</span><span class="s2">"1. Open this link (including everything after '?'):</span><span class="se">\n</span><span class="s2">   </span><span class="si">{</span><span class="n">verification</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="s2">"2. Sign in to your PzServer account if requested.</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="sa">f</span><span class="s2">"3. Enter code: </span><span class="si">{</span><span class="n">code</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="s2">"4. Review the request and select 'Authorize access'.</span><span class="se">\n\n</span><span class="s2">"</span>
+        <span class="sa">f</span><span class="s2">"You have about </span><span class="si">{</span><span class="n">remaining_minutes</span><span class="si">}</span><span class="s2"> minute(s) remaining. "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">max_code_attempts</span><span class="si">}</span><span class="s2"> incorrect code entries block this request.</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="s2">"Keep this Python session running while you authorize in the browser.</span><span class="se">\n</span><span class="s2">"</span>
+        <span class="s2">"Waiting for your approval…"</span><span class="p">,</span>
+        <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">open_browser</span><span class="p">:</span>
+        <span class="n">_open_browser</span><span class="p">(</span><span class="n">verification</span><span class="p">)</span>
+    <span class="n">deadline</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">+</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">pending</span><span class="p">[</span><span class="s2">"expires_at"</span><span class="p">]</span> <span class="o">-</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">())</span>
+    <span class="k">while</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">deadline</span><span class="p">:</span>
+        <span class="n">delay</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">interval</span><span class="p">,</span> <span class="n">pending</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"next_poll_at"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">())</span>
+        <span class="k">if</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">+</span> <span class="n">delay</span> <span class="o">&gt;=</span> <span class="n">deadline</span><span class="p">:</span>
+            <span class="k">break</span>
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">delay</span><span class="p">)</span>
+        <span class="n">pending</span><span class="p">[</span><span class="s2">"next_poll_at"</span><span class="p">]</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">+</span> <span class="n">interval</span>
+        <span class="n">_write_json</span><span class="p">(</span><span class="n">_pending_path</span><span class="p">(</span><span class="n">host</span><span class="p">),</span> <span class="n">pending</span><span class="p">)</span>
+        <span class="n">requested_at</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="n">status</span><span class="p">,</span> <span class="n">tokens</span> <span class="o">=</span> <span class="n">_post</span><span class="p">(</span>
+            <span class="n">endpoint</span><span class="p">,</span>
+            <span class="s2">"token/"</span><span class="p">,</span>
+            <span class="p">{</span>
+                <span class="s2">"client_id"</span><span class="p">:</span> <span class="n">CLIENT_ID</span><span class="p">,</span>
+                <span class="s2">"device_code"</span><span class="p">:</span> <span class="n">device</span><span class="p">,</span>
+                <span class="s2">"grant_type"</span><span class="p">:</span> <span class="s2">"urn:ietf:params:oauth:grant-type:device_code"</span><span class="p">,</span>
+            <span class="p">},</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="mi">200</span><span class="p">:</span>
+            <span class="n">credentials</span> <span class="o">=</span> <span class="n">_credentials</span><span class="p">(</span><span class="n">endpoint</span><span class="p">,</span> <span class="n">tokens</span><span class="p">,</span> <span class="n">requested_at</span><span class="p">)</span>
+            <span class="k">with</span> <span class="n">_lock</span><span class="p">(</span><span class="n">host</span><span class="p">):</span>
+                <span class="n">_save</span><span class="p">(</span><span class="n">host</span><span class="p">,</span> <span class="n">credentials</span><span class="p">)</span>
+            <span class="n">_clear_pending</span><span class="p">(</span><span class="n">host</span><span class="p">)</span>
+            <span class="k">return</span>
+        <span class="n">error</span> <span class="o">=</span> <span class="n">tokens</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"error"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">error</span> <span class="o">==</span> <span class="s2">"authorization_pending"</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="mi">429</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">DeviceAuthError</span><span class="p">(</span>
+                <span class="s2">"Authorization requests are rate limited. Wait before resuming login."</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">error</span> <span class="o">==</span> <span class="s2">"slow_down"</span><span class="p">:</span>
+            <span class="n">interval</span> <span class="o">+=</span> <span class="n">SLOW_DOWN_INCREMENT_SECONDS</span>
+            <span class="n">pending</span><span class="p">[</span><span class="s2">"interval"</span><span class="p">]</span> <span class="o">=</span> <span class="n">interval</span>
+            <span class="n">pending</span><span class="p">[</span><span class="s2">"next_poll_at"</span><span class="p">]</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">+</span> <span class="n">interval</span>
+            <span class="n">_write_json</span><span class="p">(</span><span class="n">_pending_path</span><span class="p">(</span><span class="n">host</span><span class="p">),</span> <span class="n">pending</span><span class="p">)</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">error</span> <span class="o">==</span> <span class="s2">"access_denied"</span><span class="p">:</span>
+            <span class="n">_clear_pending</span><span class="p">(</span><span class="n">host</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="n">DeviceAuthError</span><span class="p">(</span>
+                <span class="s2">"Authorization denied, cancelled or blocked. Restart login to obtain a new code."</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">error</span> <span class="o">==</span> <span class="s2">"expired_token"</span><span class="p">:</span>
+            <span class="k">break</span>
+        <span class="k">if</span> <span class="n">error</span> <span class="o">==</span> <span class="s2">"invalid_grant"</span><span class="p">:</span>
+            <span class="n">_clear_pending</span><span class="p">(</span><span class="n">host</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="n">DeviceAuthError</span><span class="p">(</span><span class="s2">"Device authorization failed; run login_device again."</span><span class="p">)</span>
+    <span class="n">_clear_pending</span><span class="p">(</span><span class="n">host</span><span class="p">)</span>
+    <span class="k">raise</span> <span class="n">DeviceAuthError</span><span class="p">(</span><span class="s2">"Authorization expired; run login_device again."</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="DeviceCredentials">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth.DeviceCredentials">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DeviceCredentials</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Reload and serialize refresh across notebook processes and instances."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">host</span><span class="p">):</span>
+<div class="viewcode-block" id="DeviceCredentials.host">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth.DeviceCredentials.host">[docs]</a>
+        <span class="bp">self</span><span class="o">.</span><span class="n">host</span> <span class="o">=</span> <span class="n">host</span></div>
+
+<div class="viewcode-block" id="DeviceCredentials.endpoint">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth.DeviceCredentials.endpoint">[docs]</a>
+        <span class="bp">self</span><span class="o">.</span><span class="n">endpoint</span> <span class="o">=</span> <span class="n">_endpoint</span><span class="p">(</span><span class="n">host</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="DeviceCredentials.access_token">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth.DeviceCredentials.access_token">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">access_token</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">force_refresh</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+        <span class="k">with</span> <span class="n">_lock</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="p">):</span>
+            <span class="n">saved</span> <span class="o">=</span> <span class="n">_read</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">saved</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">DeviceAuthError</span><span class="p">(</span><span class="s2">"No OAuth credentials; run login_device again."</span><span class="p">)</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="n">saved</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"endpoint"</span><span class="p">)</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">endpoint</span>
+                <span class="ow">or</span> <span class="n">saved</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"client_id"</span><span class="p">)</span> <span class="o">!=</span> <span class="n">CLIENT_ID</span>
+            <span class="p">):</span>
+                <span class="k">raise</span> <span class="n">DeviceAuthError</span><span class="p">(</span><span class="s2">"OAuth credentials do not match this API."</span><span class="p">)</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="ow">not</span> <span class="n">force_refresh</span>
+                <span class="ow">and</span> <span class="n">saved</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"expires_at"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">+</span> <span class="n">REFRESH_EARLY_SECONDS</span>
+            <span class="p">):</span>
+                <span class="k">return</span> <span class="n">saved</span><span class="p">[</span><span class="s2">"access_token"</span><span class="p">]</span>
+            <span class="n">requested_at</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+            <span class="n">status</span><span class="p">,</span> <span class="n">tokens</span> <span class="o">=</span> <span class="n">_post</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">endpoint</span><span class="p">,</span>
+                <span class="s2">"token/"</span><span class="p">,</span>
+                <span class="p">{</span>
+                    <span class="s2">"client_id"</span><span class="p">:</span> <span class="n">CLIENT_ID</span><span class="p">,</span>
+                    <span class="s2">"grant_type"</span><span class="p">:</span> <span class="s2">"refresh_token"</span><span class="p">,</span>
+                    <span class="s2">"refresh_token"</span><span class="p">:</span> <span class="n">saved</span><span class="p">[</span><span class="s2">"refresh_token"</span><span class="p">],</span>
+                <span class="p">},</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="mi">400</span> <span class="ow">and</span> <span class="n">tokens</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"error"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"invalid_grant"</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">DeviceLoginRequired</span><span class="p">(</span>
+                    <span class="s2">"Could not renew login: authorization expired or was revoked. "</span>
+                    <span class="s2">"Run login_device again."</span>
+                <span class="p">)</span>
+            <span class="k">if</span> <span class="n">status</span> <span class="o">!=</span> <span class="mi">200</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">DeviceAuthError</span><span class="p">(</span>
+                    <span class="s2">"Could not renew login; run login_device again if it expired or was revoked."</span>
+                <span class="p">)</span>
+            <span class="n">renewed</span> <span class="o">=</span> <span class="n">_credentials</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">endpoint</span><span class="p">,</span> <span class="n">tokens</span><span class="p">,</span> <span class="n">requested_at</span><span class="p">)</span>
+            <span class="n">_save</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="p">,</span> <span class="n">renewed</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">renewed</span><span class="p">[</span><span class="s2">"access_token"</span><span class="p">]</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="load_device_credentials">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth.load_device_credentials">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_device_credentials</span><span class="p">(</span><span class="n">host</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">_path</span><span class="p">(</span><span class="n">host</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">DeviceCredentials</span><span class="p">(</span><span class="n">host</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="forget_device_credentials">
+<a class="viewcode-back" href="../../autoapi/pzserver/device_auth/index.html#pzserver.device_auth.forget_device_credentials">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">forget_device_credentials</span><span class="p">(</span><span class="n">host</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">_path</span><span class="p">(</span><span class="n">host</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="k">with</span> <span class="n">_lock</span><span class="p">(</span><span class="n">host</span><span class="p">):</span>
+            <span class="n">_path</span><span class="p">(</span><span class="n">host</span><span class="p">)</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, LIneA.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

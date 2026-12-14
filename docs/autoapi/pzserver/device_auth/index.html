@@ -1,0 +1,396 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pzserver.device_auth &mdash; pzserver 0.1.dev1+g770cf34f4 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=fd3f3429" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=a74702e8"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=d07363f3"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="pzserver.hats_config" href="../hats_config/index.html" />
+    <link rel="prev" title="pzserver.core" href="../core/index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            pzserver
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../index.html">Home page</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../installation.html">Install</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">pzserver</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../index.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../auth/index.html">pzserver.auth</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../catalog/index.html">pzserver.catalog</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../communicate/index.html">pzserver.communicate</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../core/index.html">pzserver.core</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">pzserver.device_auth</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../hats_config/index.html">pzserver.hats_config</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../pipeline/index.html">pzserver.pipeline</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../process/index.html">pzserver.process</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../product/index.html">pzserver.product</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../upload/index.html">pzserver.upload</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#attributes">Attributes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#classes">Classes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#functions">Functions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#package-contents">Package Contents</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">pzserver</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">pzserver</a></li>
+      <li class="breadcrumb-item active">pzserver.device_auth</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pzserver.device_auth">
+<span id="pzserver-device-auth"></span><h1>pzserver.device_auth<a class="headerlink" href="#module-pzserver.device_auth" title="Link to this heading"></a></h1>
+<p>Browser authorization and renewable, endpoint-bound OAuth credentials.</p>
+<section id="attributes">
+<h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pzserver.device_auth.CLIENT_ID" title="pzserver.device_auth.CLIENT_ID"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CLIENT_ID</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pzserver.device_auth.REQUEST_TIMEOUT" title="pzserver.device_auth.REQUEST_TIMEOUT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">REQUEST_TIMEOUT</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pzserver.device_auth.BROWSER_LAUNCH_TIMEOUT" title="pzserver.device_auth.BROWSER_LAUNCH_TIMEOUT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BROWSER_LAUNCH_TIMEOUT</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pzserver.device_auth.CREDENTIAL_LOCK_TIMEOUT" title="pzserver.device_auth.CREDENTIAL_LOCK_TIMEOUT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CREDENTIAL_LOCK_TIMEOUT</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pzserver.device_auth.REFRESH_EARLY_SECONDS" title="pzserver.device_auth.REFRESH_EARLY_SECONDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">REFRESH_EARLY_SECONDS</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pzserver.device_auth.SLOW_DOWN_INCREMENT_SECONDS" title="pzserver.device_auth.SLOW_DOWN_INCREMENT_SECONDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SLOW_DOWN_INCREMENT_SECONDS</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="exceptions">
+<h2>Exceptions<a class="headerlink" href="#exceptions" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pzserver.device_auth.DeviceAuthError" title="pzserver.device_auth.DeviceAuthError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DeviceAuthError</span></code></a></p></td>
+<td><p>Authorization failed; secrets are never included in the error message.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pzserver.device_auth.DeviceLoginRequired" title="pzserver.device_auth.DeviceLoginRequired"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DeviceLoginRequired</span></code></a></p></td>
+<td><p>The server rejected an expired or revoked refresh token.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="classes">
+<h2>Classes<a class="headerlink" href="#classes" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pzserver.device_auth.DeviceCredentials" title="pzserver.device_auth.DeviceCredentials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DeviceCredentials</span></code></a></p></td>
+<td><p>Reload and serialize refresh across notebook processes and instances.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pzserver.device_auth._endpoint" title="pzserver.device_auth._endpoint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_endpoint</span></code></a>(host)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pzserver.device_auth._path" title="pzserver.device_auth._path"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_path</span></code></a>(host)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pzserver.device_auth._lock" title="pzserver.device_auth._lock"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_lock</span></code></a>(host)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pzserver.device_auth._read" title="pzserver.device_auth._read"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_read</span></code></a>(host)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pzserver.device_auth._save" title="pzserver.device_auth._save"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_save</span></code></a>(host, data)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pzserver.device_auth._write_json" title="pzserver.device_auth._write_json"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_write_json</span></code></a>(path, data)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pzserver.device_auth._post" title="pzserver.device_auth._post"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_post</span></code></a>(endpoint, path, data)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pzserver.device_auth._credentials" title="pzserver.device_auth._credentials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_credentials</span></code></a>(endpoint, data, requested_at)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pzserver.device_auth._open_browser" title="pzserver.device_auth._open_browser"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_open_browser</span></code></a>(url)</p></td>
+<td><p>Isolate launcher output, including errors emitted by its child processes.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pzserver.device_auth._pending_path" title="pzserver.device_auth._pending_path"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_pending_path</span></code></a>(host)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pzserver.device_auth._read_pending" title="pzserver.device_auth._read_pending"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_read_pending</span></code></a>(host)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pzserver.device_auth._clear_pending" title="pzserver.device_auth._clear_pending"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_clear_pending</span></code></a>(host)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pzserver.device_auth.login_device" title="pzserver.device_auth.login_device"><code class="xref py py-obj docutils literal notranslate"><span class="pre">login_device</span></code></a>([host, open_browser, force])</p></td>
+<td><p>Reuse saved authorization or resume its pending browser approval.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pzserver.device_auth._login_device" title="pzserver.device_auth._login_device"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_login_device</span></code></a>(host, *, open_browser, force)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pzserver.device_auth.load_device_credentials" title="pzserver.device_auth.load_device_credentials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_device_credentials</span></code></a>(host)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pzserver.device_auth.forget_device_credentials" title="pzserver.device_auth.forget_device_credentials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">forget_device_credentials</span></code></a>(host)</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="pzserver.device_auth.CLIENT_ID">
+<span class="sig-name descname"><span class="pre">CLIENT_ID</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'pzserver-python-device'</span></em><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#CLIENT_ID"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth.CLIENT_ID" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pzserver.device_auth.REQUEST_TIMEOUT">
+<span class="sig-name descname"><span class="pre">REQUEST_TIMEOUT</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(5,</span> <span class="pre">30)</span></em><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#REQUEST_TIMEOUT"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth.REQUEST_TIMEOUT" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pzserver.device_auth.BROWSER_LAUNCH_TIMEOUT">
+<span class="sig-name descname"><span class="pre">BROWSER_LAUNCH_TIMEOUT</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5</span></em><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#BROWSER_LAUNCH_TIMEOUT"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth.BROWSER_LAUNCH_TIMEOUT" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pzserver.device_auth.CREDENTIAL_LOCK_TIMEOUT">
+<span class="sig-name descname"><span class="pre">CREDENTIAL_LOCK_TIMEOUT</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">40</span></em><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#CREDENTIAL_LOCK_TIMEOUT"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth.CREDENTIAL_LOCK_TIMEOUT" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pzserver.device_auth.REFRESH_EARLY_SECONDS">
+<span class="sig-name descname"><span class="pre">REFRESH_EARLY_SECONDS</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">60</span></em><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#REFRESH_EARLY_SECONDS"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth.REFRESH_EARLY_SECONDS" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pzserver.device_auth.SLOW_DOWN_INCREMENT_SECONDS">
+<span class="sig-name descname"><span class="pre">SLOW_DOWN_INCREMENT_SECONDS</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5</span></em><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#SLOW_DOWN_INCREMENT_SECONDS"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth.SLOW_DOWN_INCREMENT_SECONDS" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="pzserver.device_auth.DeviceAuthError">
+<em class="property"><span class="pre">exception</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">DeviceAuthError</span></span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#DeviceAuthError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth.DeviceAuthError" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">RuntimeError</span></code></p>
+<p>Authorization failed; secrets are never included in the error message.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="pzserver.device_auth.DeviceLoginRequired">
+<em class="property"><span class="pre">exception</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">DeviceLoginRequired</span></span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#DeviceLoginRequired"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth.DeviceLoginRequired" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#pzserver.device_auth.DeviceAuthError" title="pzserver.device_auth.DeviceAuthError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DeviceAuthError</span></code></a></p>
+<p>The server rejected an expired or revoked refresh token.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pzserver.device_auth._endpoint">
+<span class="sig-name descname"><span class="pre">_endpoint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#_endpoint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth._endpoint" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pzserver.device_auth._path">
+<span class="sig-name descname"><span class="pre">_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#_path"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth._path" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pzserver.device_auth._lock">
+<span class="sig-name descname"><span class="pre">_lock</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#_lock"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth._lock" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pzserver.device_auth._read">
+<span class="sig-name descname"><span class="pre">_read</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#_read"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth._read" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pzserver.device_auth._save">
+<span class="sig-name descname"><span class="pre">_save</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#_save"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth._save" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pzserver.device_auth._write_json">
+<span class="sig-name descname"><span class="pre">_write_json</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#_write_json"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth._write_json" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pzserver.device_auth._post">
+<span class="sig-name descname"><span class="pre">_post</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endpoint</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#_post"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth._post" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pzserver.device_auth._credentials">
+<span class="sig-name descname"><span class="pre">_credentials</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">endpoint</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">requested_at</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#_credentials"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth._credentials" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pzserver.device_auth._open_browser">
+<span class="sig-name descname"><span class="pre">_open_browser</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#_open_browser"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth._open_browser" title="Link to this definition"></a></dt>
+<dd><p>Isolate launcher output, including errors emitted by its child processes.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pzserver.device_auth._pending_path">
+<span class="sig-name descname"><span class="pre">_pending_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#_pending_path"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth._pending_path" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pzserver.device_auth._read_pending">
+<span class="sig-name descname"><span class="pre">_read_pending</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#_read_pending"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth._read_pending" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pzserver.device_auth._clear_pending">
+<span class="sig-name descname"><span class="pre">_clear_pending</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#_clear_pending"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth._clear_pending" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pzserver.device_auth.login_device">
+<span class="sig-name descname"><span class="pre">login_device</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'pz'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">open_browser</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#login_device"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth.login_device" title="Link to this definition"></a></dt>
+<dd><p>Reuse saved authorization or resume its pending browser approval.</p>
+<p>force=True cancels an unredeemed pending code before requesting a new one.
+Previously issued authorizations are not revoked by force=True.
+An interrupted login keeps its private pending state without extending expiry.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pzserver.device_auth._login_device">
+<span class="sig-name descname"><span class="pre">_login_device</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">open_browser</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#_login_device"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth._login_device" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pzserver.device_auth.DeviceCredentials">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">DeviceCredentials</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#DeviceCredentials"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth.DeviceCredentials" title="Link to this definition"></a></dt>
+<dd><p>Reload and serialize refresh across notebook processes and instances.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pzserver.device_auth.DeviceCredentials.host">
+<span class="sig-name descname"><span class="pre">host</span></span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#DeviceCredentials.host"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth.DeviceCredentials.host" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="pzserver.device_auth.DeviceCredentials.endpoint">
+<span class="sig-name descname"><span class="pre">endpoint</span></span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#DeviceCredentials.endpoint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth.DeviceCredentials.endpoint" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pzserver.device_auth.DeviceCredentials.access_token">
+<span class="sig-name descname"><span class="pre">access_token</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force_refresh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#DeviceCredentials.access_token"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth.DeviceCredentials.access_token" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pzserver.device_auth.load_device_credentials">
+<span class="sig-name descname"><span class="pre">load_device_credentials</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#load_device_credentials"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth.load_device_credentials" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pzserver.device_auth.forget_device_credentials">
+<span class="sig-name descname"><span class="pre">forget_device_credentials</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/pzserver/device_auth.html#forget_device_credentials"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pzserver.device_auth.forget_device_credentials" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../core/index.html" class="btn btn-neutral float-left" title="pzserver.core" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../hats_config/index.html" class="btn btn-neutral float-right" title="pzserver.hats_config" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, LIneA.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

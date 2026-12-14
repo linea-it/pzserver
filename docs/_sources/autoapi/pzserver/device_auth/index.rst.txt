@@ -1,0 +1,163 @@
+pzserver.device_auth
+====================
+
+.. py:module:: pzserver.device_auth
+
+.. autoapi-nested-parse::
+
+   Browser authorization and renewable, endpoint-bound OAuth credentials.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   pzserver.device_auth.CLIENT_ID
+   pzserver.device_auth.REQUEST_TIMEOUT
+   pzserver.device_auth.BROWSER_LAUNCH_TIMEOUT
+   pzserver.device_auth.CREDENTIAL_LOCK_TIMEOUT
+   pzserver.device_auth.REFRESH_EARLY_SECONDS
+   pzserver.device_auth.SLOW_DOWN_INCREMENT_SECONDS
+
+
+Exceptions
+----------
+
+.. autoapisummary::
+
+   pzserver.device_auth.DeviceAuthError
+   pzserver.device_auth.DeviceLoginRequired
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   pzserver.device_auth.DeviceCredentials
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   pzserver.device_auth._endpoint
+   pzserver.device_auth._path
+   pzserver.device_auth._lock
+   pzserver.device_auth._read
+   pzserver.device_auth._save
+   pzserver.device_auth._write_json
+   pzserver.device_auth._post
+   pzserver.device_auth._credentials
+   pzserver.device_auth._open_browser
+   pzserver.device_auth._pending_path
+   pzserver.device_auth._read_pending
+   pzserver.device_auth._clear_pending
+   pzserver.device_auth.login_device
+   pzserver.device_auth._login_device
+   pzserver.device_auth.load_device_credentials
+   pzserver.device_auth.forget_device_credentials
+
+
+Module Contents
+---------------
+
+.. py:data:: CLIENT_ID
+   :value: 'pzserver-python-device'
+
+
+.. py:data:: REQUEST_TIMEOUT
+   :value: (5, 30)
+
+
+.. py:data:: BROWSER_LAUNCH_TIMEOUT
+   :value: 5
+
+
+.. py:data:: CREDENTIAL_LOCK_TIMEOUT
+   :value: 40
+
+
+.. py:data:: REFRESH_EARLY_SECONDS
+   :value: 60
+
+
+.. py:data:: SLOW_DOWN_INCREMENT_SECONDS
+   :value: 5
+
+
+.. py:exception:: DeviceAuthError
+
+   Bases: :py:obj:`RuntimeError`
+
+
+   Authorization failed; secrets are never included in the error message.
+
+
+.. py:exception:: DeviceLoginRequired
+
+   Bases: :py:obj:`DeviceAuthError`
+
+
+   The server rejected an expired or revoked refresh token.
+
+
+.. py:function:: _endpoint(host)
+
+.. py:function:: _path(host)
+
+.. py:function:: _lock(host)
+
+.. py:function:: _read(host)
+
+.. py:function:: _save(host, data)
+
+.. py:function:: _write_json(path, data)
+
+.. py:function:: _post(endpoint, path, data)
+
+.. py:function:: _credentials(endpoint, data, requested_at)
+
+.. py:function:: _open_browser(url)
+
+   Isolate launcher output, including errors emitted by its child processes.
+
+
+.. py:function:: _pending_path(host)
+
+.. py:function:: _read_pending(host)
+
+.. py:function:: _clear_pending(host)
+
+.. py:function:: login_device(host='pz', *, open_browser=True, force=False)
+
+   Reuse saved authorization or resume its pending browser approval.
+
+   force=True cancels an unredeemed pending code before requesting a new one.
+   Previously issued authorizations are not revoked by force=True.
+   An interrupted login keeps its private pending state without extending expiry.
+
+
+.. py:function:: _login_device(host, *, open_browser, force)
+
+.. py:class:: DeviceCredentials(host)
+
+   Reload and serialize refresh across notebook processes and instances.
+
+
+   .. py:attribute:: host
+
+
+   .. py:attribute:: endpoint
+
+
+   .. py:method:: access_token(*, force_refresh=False)
+
+
+.. py:function:: load_device_credentials(host)
+
+.. py:function:: forget_device_credentials(host)
+
